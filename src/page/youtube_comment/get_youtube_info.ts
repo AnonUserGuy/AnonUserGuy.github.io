@@ -5,6 +5,8 @@ interface AwaitingID {
     [key: string]: number[];
 }
 
+//https://pulse.walls.sh/metrics?url=https://www.youtube.com/watch?v=NRl9LEVm0xQ
+
 export async function getVideoTitlesFromIds(ids: string[]) {
 
     const storage = localStorage.getItem("youtubeVideoTitles");

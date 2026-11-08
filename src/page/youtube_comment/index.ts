@@ -185,7 +185,7 @@ function commentsPrint() {
         } else if (comment.parentId) {
             const reply: any[] = [
                 createElementEX("a", {
-                    "href": `https://${comment.type === CommentType.Post ? `www.youtube.com/post/${comment.videoId}?` : `youtu.be/${comment.videoId}&`}lc=${comment.parentId}`,
+                    "href": `https://${comment.type === CommentType.Post ? `www.youtube.com/post/${comment.videoId}` : `youtu.be/${comment.videoId}&`}#${comment.parentId}`,
                     "target": "_blank"
                 }, ["⤷ Replied"])
             ];
@@ -193,7 +193,7 @@ function commentsPrint() {
                 reply.push(
                     " ",
                     createElementEX("a", {
-                        "href": `https://${comment.type === CommentType.Post ? `www.youtube.com/post/${comment.videoId}?` : `youtu.be/${comment.videoId}&`}lc=${comment.topLevelId}`,
+                        "href": `https://${comment.type === CommentType.Post ? `www.youtube.com/post/${comment.videoId}` : `youtu.be/${comment.videoId}`}#${comment.topLevelId}`,
                         "target": "_blank"
                     }, ["(Top)"])
                 );
