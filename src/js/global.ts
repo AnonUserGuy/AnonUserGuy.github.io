@@ -128,4 +128,11 @@ function random(seed?: string | number): RandomNumberGenerator {
     };
 }
 
+const today = new Date();
+if (today.getMonth() === 11 && (today.getDate() === 24 || today.getDate() === 25)) {
+    window.addEventListener("load", () => {
+        document.body.classList.add("body-holiday");
+    })
+}
+
 Object.assign(window, { promiseFileAsText, promiseFileAsArrayBuffer, download, createElementEX, dotEl, loadingEl, loading, delay, tsh, random });

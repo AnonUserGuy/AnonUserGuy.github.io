@@ -658,3 +658,14 @@ textarea {
     white-space: pre;
     overflow-wrap: normal;
 }
+
+/*
+### holiday ###
+*/
+
+.body-holiday {
+    background-image: url("/media/images/agenda/snow.gif");
+    background-repeat: repeat;
+    /*background-blend-mode: screen;*/
+    background-position: top;
+}
