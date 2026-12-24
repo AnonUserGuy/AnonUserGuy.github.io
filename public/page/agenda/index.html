@@ -98,21 +98,23 @@
             "-720125209": "contents2025",
             "-630190178": "contents2026"
         }
-        const form = document.getElementById("form");
+        const password = document.getElementById("password");
+        const submit = document.getElementById("submit");
         const entry = document.getElementById("entry");
         const initUrl = new URL(document.URL);
         if (initUrl.searchParams.has("p")) {
-            const password = document.getElementById("password");
             password.value = initUrl.searchParams.get("p");
+            setTimeout(() => {
+                check();
+            }, 100);
         }
-        form.addEventListener("submit", (event) => {
-            event.preventDefault();
-            const password = event.currentTarget.password.value.toLowerCase().trim();
-            const hashed = String(tsh(password));
+        function check() {
+            const passwordStr = password.value.toLowerCase().trim();
+            const hashed = String(tsh(passwordStr));
             if (hashed in answers) {
                 const contents = document.getElementById(answers[hashed]);
-                event.currentTarget.password.disabled = true;
-                event.currentTarget.submit.disabled = true;
+                password.disabled = true;
+                submit.disabled = true;
                 entry.classList.add("hiding");
                 setTimeout(() => {
                     entry.classList.add("hidden");
@@ -122,6 +124,10 @@
             } else {
                 alert("Sorry, but you have entered the incorrect password. Please contact your network administrator for assistance.");
             }
+        }
+        submit.addEventListener("click", (event) => {
+            event.preventDefault();
+            check();
         })
     </script>
 </body>
