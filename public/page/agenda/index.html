@@ -14,9 +14,9 @@
 
     <style>
         body {
-            background-image: url("/media/images/snowMask.gif");
+            background-image: url("/media/images/agenda/snow.gif");
             background-repeat: repeat;
-            background-blend-mode: screen;
+            /*background-blend-mode: screen;*/
             background-position: top;
         }
 
@@ -64,7 +64,7 @@
         </form>
     </div>
 
-    <div class="section hidden" id="contents">
+    <div class="section hidden" id="contents2025">
         <h1>Notice</h1>
         <div class="selector">
             <p>Dear George,</p>
@@ -75,18 +75,42 @@
             <p class="i">Thank you for your continued support and understanding in these tough times.</p>
             <p class="l"> - Kindest regards, LAW.</p>
         </div>
-        <img src="/media/images/christmas.gif" alt="santa riding on a sleigh" height="120">
+        <img src="/media/images/agenda/christmas.gif" alt="santa delivering gifts for all the boys and girls" height="120">
+    </div>
+
+    <div class="section hidden" id="contents2026">
+        <h1>Notice</h1>
+        <div class="selector">
+            <p>Dear George,</p>
+            <p class="i">We hope you enjoyed taking part in our <i>2026 annual Christmas survey</i>. Unfortunately, due to delays 
+                at our carrier facility we were not able to deliver your customized Christmas gift in time for the survey's 
+                completion. Stay updated by signing up for postage tracking notifications at 
+                <a href="https://tools.usps.com/tracking">usps.com</a>.</p>
+            <p class="i">Thank you for your patience, and we hope you will continue to be part of our <i>Happy Family</i>.</p>
+            <p class="l"> - Kindest regards, LAW.</p>
+        </div>
+        <img src="/media/images/agenda/cat.gif" alt="festive cat" height="120">
+        <img src="/media/images/agenda/seesaw.gif" alt="santa playing seesaw with an elf" height="120">
     </div>
 
     <script>
+        const answers = {
+            "-720125209": "contents2025",
+            "-630190178": "contents2026"
+        }
         const form = document.getElementById("form");
         const entry = document.getElementById("entry");
-        const contents = document.getElementById("contents");
+        const initUrl = new URL(document.URL);
+        if (initUrl.searchParams.has("p")) {
+            const password = document.getElementById("password");
+            password.value = initUrl.searchParams.get("p");
+        }
         form.addEventListener("submit", (event) => {
             event.preventDefault();
             const password = event.currentTarget.password.value.toLowerCase().trim();
-            const hashed = tsh(password);
-            if (hashed === -720125209) {
+            const hashed = String(tsh(password));
+            if (hashed in answers) {
+                const contents = document.getElementById(answers[hashed]);
                 event.currentTarget.password.disabled = true;
                 event.currentTarget.submit.disabled = true;
                 entry.classList.add("hiding");
