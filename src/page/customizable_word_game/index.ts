@@ -179,6 +179,7 @@ const manager: WordGameManager = new WordGameManager(() => {
     params.incrementSeed();
     const url = new URL(window.location.href);
     url.searchParams.set("s", params.stringSeed());
+    url.searchParams.delete("set");
     window.history.replaceState({}, '', url.toString());
 
     formSeedFixed.checked = true;

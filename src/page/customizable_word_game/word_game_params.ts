@@ -17,6 +17,7 @@ class WordGameParams {
     difficulty: Difficulty = Difficulty.Normal;
     seed: string = "";
     extraSeed: number = 0;
+    setWord: string | null = null;
 
     limit: number = 6;
     width: number = 5;
@@ -27,7 +28,7 @@ class WordGameParams {
     enforceUnique = false;
     hardmode = false;
 
-    static fromURLSearchParams(search: URLSearchParams, oldParams?: WordGameParams) {
+    static fromURLSearchParams(search: URLSearchParams, _oldParams?: WordGameParams) {
         const params = new WordGameParams;
 
         if (search.has("w")) {
@@ -79,44 +80,65 @@ class WordGameParams {
             }
         }
 
-        switch (search.get("seed")!) {
-            case "daily":
-                params.seed = this.getSeedFromDate(new Date()).toString();
-                params.extraSeed = 0;
+        if (search.get("set")) {
+            search.delete("s");
 
-                search.set("s", params.stringSeed());
-                break;
-            case "random":
-                params.seed = WordGameParams.randomWord(8);
-                params.extraSeed = 0;
+            params.setWord = search.get("set")!;
+            const setWordLength = WordGameParams.decodeSetWord(params.setWord).length;
+            if (!search.has("w") || setWordLength < params.width) {
+                params.width = setWordLength;
+                search.set("w", String(setWordLength));
+            }
+            if (!search.has("wmax") || setWordLength > params.maxWidth) {
+                params.maxWidth = setWordLength;
+                if (params.maxWidth === params.width) {
+                    search.delete("wmax");
+                } else {
+                    search.set("w", String(setWordLength));
+                }
+            }
+        } else {
+            search.delete("set");
 
-                search.set("s", params.stringSeed());
-                break;
-            default:
-                if (search.get("date") && search.get("seed") !== "fixed") {
-                    const dateStr = search.get("date")!;
-                    const [year, month, day] = dateStr.split('-').map(Number);
-                    const date = new Date(year, month - 1, day);
-
-                    params.seed = this.getSeedFromDate(date).toString();
+            switch (search.get("seed")!) {
+                case "daily":
+                    params.seed = this.getSeedFromDate(new Date()).toString();
                     params.extraSeed = 0;
 
                     search.set("s", params.stringSeed());
+                    break;
+                case "random":
+                    params.seed = WordGameParams.randomWord(8);
+                    params.extraSeed = 0;
 
-                } else if (search.has("s")) {
-                    const s = search.get("s")!;
-                    const reg = /^(.*)_(\d+)$/;
-                    const match = s.match(reg);
+                    search.set("s", params.stringSeed());
+                    break;
+                default:
+                    if (search.get("date") && search.get("seed") !== "fixed") {
+                        const dateStr = search.get("date")!;
+                        const [year, month, day] = dateStr.split('-').map(Number);
+                        const date = new Date(year, month - 1, day);
 
-                    if (match) {
-                        params.seed = match[1];
-                        params.extraSeed = parseInt(match[2]);
-                    } else {
-                        params.seed = s;
+                        params.seed = this.getSeedFromDate(date).toString();
                         params.extraSeed = 0;
+
+                        search.set("s", params.stringSeed());
+
+                    } else if (search.has("s")) {
+                        const s = search.get("s")!;
+                        const reg = /^(.*)_(\d+)$/;
+                        const match = s.match(reg);
+
+                        if (match) {
+                            params.seed = match[1];
+                            params.extraSeed = parseInt(match[2]);
+                        } else {
+                            params.seed = s;
+                            params.extraSeed = 0;
+                        }
                     }
-                }
-                break;
+                    break;
+            }
         }
         search.delete("date");
         search.delete("seed");
@@ -163,6 +185,7 @@ class WordGameParams {
         })());
         search.set("seed", "fixed");
         search.set("s", this.stringSeed());
+        if (this.setWord != null) search.set("set", this.setWord);
         return search;
     }
 
@@ -195,10 +218,24 @@ class WordGameParams {
     }
 
     incrementSeed() {
-        this.extraSeed++;
+        if (this.setWord) {
+            this.seed = this.setWord;
+            this.setWord = null;
+        } else {
+            this.extraSeed++;
+        }
     }
 
-    async getWord(dictionary: Promise<string[][][]>) {
+    static decodeSetWord(setWord: string): string;
+    static decodeSetWord(setWord?: undefined | null): null;
+    static decodeSetWord(setWord?: string | null) {
+        return setWord != null ? atob(setWord.replaceAll("-", "+").replaceAll("_", "/")).replaceAll(/[`]/g, "").toLowerCase() : null;
+    }
+
+    async getWord(dictionary: Promise<string[][][]>): Promise<string> {
+        if (this.setWord != null) {
+            return WordGameParams.decodeSetWord(this.setWord);
+        }
         const rng = random(this.realSeed());
         let word: string;
         switch (this.difficulty) {
